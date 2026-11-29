@@ -1,0 +1,264 @@
+# Day 20 – 100 Days of DSA Challenge (Java)
+
+Today I practiced 5 LeetCode problems focused on Binary Trees, DFS, BFS, recursion and tree manipulation.
+
+## Problems Covered
+
+1. 114. Flatten Binary Tree to Linked List
+2. 1026. Maximum Difference Between Node and Ancestor
+3. 1457. Pseudo-Palindromic Paths in a Binary Tree
+4. 1609. Even Odd Tree
+5. 1123. Lowest Common Ancestor of Deepest Leaves
+
+---
+
+## 1. Flatten Binary Tree to Linked List (LeetCode 114)
+
+**Concepts:** DFS, Recursion, Tree Manipulation
+
+### Approach
+- Recursively flatten the left and right subtrees.
+- Save the left and right subtrees.
+- Move the left subtree to the right side.
+- Attach the original right subtree to the end of the moved left subtree.
+- Set the left pointer to null.
+
+### Java Solution
+
+```java
+class Solution {
+    public void flatten(TreeNode root) {
+        if (root == null) return;
+
+        flatten(root.left);
+        flatten(root.right);
+
+        TreeNode left = root.left;
+        TreeNode right = root.right;
+
+        root.left = null;
+
+        if (left != null) {
+            root.right = left;
+            TreeNode current = left;
+
+            while (current.right != null) {
+                current = current.right;
+            }
+
+            current.right = right;
+        }
+    }
+}
+```
+
+**Time Complexity:** O(n²) worst case  
+**Space Complexity:** O(h)
+
+---
+
+## 2. Maximum Difference Between Node and Ancestor (LeetCode 1026)
+
+**Concepts:** DFS, Recursion, Min-Max Tracking
+
+### Approach
+- Track the minimum and maximum values along the current path.
+- Update the minimum and maximum when visiting a node.
+- Calculate the difference between the maximum and minimum.
+- Explore the left and right subtrees.
+
+### Java Solution
+
+```java
+class Solution {
+    public int maxAncestorDiff(TreeNode root) {
+        return dfs(root, root.val, root.val);
+    }
+
+    private int dfs(TreeNode node, int min, int max) {
+        if (node == null) return max - min;
+
+        min = Math.min(min, node.val);
+        max = Math.max(max, node.val);
+
+        int left = dfs(node.left, min, max);
+        int right = dfs(node.right, min, max);
+
+        return Math.max(left, right);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+---
+
+## 3. Pseudo-Palindromic Paths in a Binary Tree (LeetCode 1457)
+
+**Concepts:** DFS, Bit Manipulation
+
+### Approach
+- Use a bitmask to track the odd-frequency digits from 1 to 9.
+- Toggle the bit corresponding to each node's value.
+- At a leaf, check whether at most one bit is set.
+- If at most one bit is set, the path can form a palindrome.
+
+### Java Solution
+
+```java
+class Solution {
+    public int pseudoPalindromicPaths(TreeNode root) {
+        return dfs(root, 0);
+    }
+
+    private int dfs(TreeNode node, int mask) {
+        if (node == null) return 0;
+
+        mask ^= (1 << node.val);
+
+        if (node.left == null && node.right == null) {
+            return (mask & (mask - 1)) == 0 ? 1 : 0;
+        }
+
+        return dfs(node.left, mask) + dfs(node.right, mask);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+---
+
+## 4. Even Odd Tree (LeetCode 1609)
+
+**Concepts:** BFS, Level Order Traversal
+
+### Approach
+- Traverse the tree level by level.
+- At even levels, node values must be odd and strictly increasing.
+- At odd levels, node values must be even and strictly decreasing.
+- Check the conditions for every node in each level.
+
+### Java Solution
+
+```java
+class Solution {
+    public boolean isEvenOddTree(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int level = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            int prev = level % 2 == 0
+                ? Integer.MIN_VALUE
+                : Integer.MAX_VALUE;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                if (level % 2 == 0) {
+                    if (node.val % 2 == 0 || node.val <= prev) {
+                        return false;
+                    }
+                } else {
+                    if (node.val % 2 != 0 || node.val >= prev) {
+                        return false;
+                    }
+                }
+
+                prev = node.val;
+
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+
+            level++;
+        }
+
+        return true;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 5. Lowest Common Ancestor of Deepest Leaves (LeetCode 1123)
+
+**Concepts:** DFS, Postorder Traversal, Tree Depth
+
+### Approach
+- Recursively calculate the depth of the left and right subtrees.
+- If the left subtree is deeper, return its result.
+- If the right subtree is deeper, return its result.
+- If both depths are equal, the current node is the lowest common ancestor.
+- Return both the node and its depth.
+
+### Java Solution
+
+```java
+class Solution {
+    public TreeNode lcaDeepestLeaves(TreeNode root) {
+        return dfs(root).node;
+    }
+
+    class Result {
+        TreeNode node;
+        int depth;
+
+        Result(TreeNode node, int depth) {
+            this.node = node;
+            this.depth = depth;
+        }
+    }
+
+    private Result dfs(TreeNode root) {
+        if (root == null) {
+            return new Result(null, 0);
+        }
+
+        Result left = dfs(root.left);
+        Result right = dfs(root.right);
+
+        if (left.depth > right.depth) {
+            return new Result(left.node, left.depth + 1);
+        }
+
+        if (right.depth > left.depth) {
+            return new Result(right.node, right.depth + 1);
+        }
+
+        return new Result(root, left.depth + 1);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+---
+
+## Day 20 – Key Learnings
+
+- Recursive tree manipulation
+- DFS and BFS
+- Postorder traversal
+- Bitmasking
+- Level order traversal
+- Tracking minimum, maximum and depth
+- Tree-based problem-solving techniques
+
+**Day 20 Completed!** Continuing my journey towards mastering Data Structures and Algorithms using Java.
+
+#100DaysOfDSA #Day20 #Java #LeetCode #BinaryTree #DataStructures #Algorithms
