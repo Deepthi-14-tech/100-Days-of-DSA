@@ -1,0 +1,289 @@
+# Day 21 – 100 Days of DSA Challenge (Java)
+
+Today I practiced 5 LeetCode problems focusing on Binary Trees, BFS, DFS, Greedy Algorithms and Tree Traversal.
+
+## Problems Covered
+
+1. 987. Vertical Order Traversal of a Binary Tree
+2. 1302. Deepest Leaves Sum
+3. 515. Find Largest Value in Each Tree Row
+4. 958. Check Completeness of a Binary Tree
+5. 968. Binary Tree Cameras
+
+---
+
+## 1. Vertical Order Traversal of a Binary Tree (LeetCode 987)
+
+**Concepts:** BFS, TreeMap, PriorityQueue, Coordinates
+
+### Approach
+- Assign row and column coordinates to each node.
+- Use BFS to traverse the tree.
+- Store nodes by column and row using TreeMap.
+- Use PriorityQueue to sort nodes with identical coordinates.
+- Collect the values column by column.
+
+### Java Solution
+
+```java
+class Solution {
+    public List<List<Integer>> verticalTraversal(TreeNode root) {
+        TreeMap<Integer, TreeMap<Integer, PriorityQueue<Integer>>> map =
+            new TreeMap<>();
+
+        Queue<Object[]> queue = new LinkedList<>();
+        queue.offer(new Object[]{root, 0, 0});
+
+        while (!queue.isEmpty()) {
+            Object[] item = queue.poll();
+
+            TreeNode node = (TreeNode) item[0];
+            int row = (int) item[1];
+            int col = (int) item[2];
+
+            map.putIfAbsent(col, new TreeMap<>());
+            map.get(col).putIfAbsent(row, new PriorityQueue<>());
+
+            map.get(col).get(row).offer(node.val);
+
+            if (node.left != null) {
+                queue.offer(new Object[]{node.left, row + 1, col - 1});
+            }
+
+            if (node.right != null) {
+                queue.offer(new Object[]{node.right, row + 1, col + 1});
+            }
+        }
+
+        List<List<Integer>> result = new ArrayList<>();
+
+        for (TreeMap<Integer, PriorityQueue<Integer>> rows : map.values()) {
+            List<Integer> column = new ArrayList<>();
+
+            for (PriorityQueue<Integer> values : rows.values()) {
+                while (!values.isEmpty()) {
+                    column.add(values.poll());
+                }
+            }
+
+            result.add(column);
+        }
+
+        return result;
+    }
+}
+```
+
+**Time Complexity:** O(n log n)  
+**Space Complexity:** O(n)
+
+---
+
+## 2. Deepest Leaves Sum (LeetCode 1302)
+
+**Concepts:** BFS, Queue, Level Order Traversal
+
+### Approach
+- Traverse the tree level by level.
+- Reset the sum at the beginning of every level.
+- Add all node values at the current level.
+- The final sum represents the deepest level's total.
+
+### Java Solution
+
+```java
+class Solution {
+    public int deepestLeavesSum(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int sum = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            sum = 0;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                sum += node.val;
+
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+        }
+
+        return sum;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 3. Find Largest Value in Each Tree Row (LeetCode 515)
+
+**Concepts:** BFS, Level Order Traversal
+
+### Approach
+- Traverse each level using BFS.
+- Find the maximum value at every level.
+- Store the maximum values in a result list.
+
+### Java Solution
+
+```java
+class Solution {
+    public List<Integer> largestValues(TreeNode root) {
+        List<Integer> result = new ArrayList<>();
+
+        if (root == null) return result;
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            int max = Integer.MIN_VALUE;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                max = Math.max(max, node.val);
+
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+
+            result.add(max);
+        }
+
+        return result;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 4. Check Completeness of a Binary Tree (LeetCode 958)
+
+**Concepts:** BFS, Queue, Binary Tree Properties
+
+### Approach
+- Traverse the tree using level order traversal.
+- Once a null position is encountered, all following positions must also be null.
+- If a non-null node appears after a null position, the tree is incomplete.
+
+### Java Solution
+
+```java
+class Solution {
+    public boolean isCompleteTree(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        boolean foundNull = false;
+
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+
+            if (node == null) {
+                foundNull = true;
+            } else {
+                if (foundNull) return false;
+
+                queue.offer(node.left);
+                queue.offer(node.right);
+            }
+        }
+
+        return true;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 5. Binary Tree Cameras (LeetCode 968)
+
+**Concepts:** DFS, Greedy Algorithm, Postorder Traversal
+
+### Approach
+- Use DFS to process children before their parent.
+- A node can need a camera, have a camera, or already be covered.
+- Place a camera at a node if one of its children needs coverage.
+- If the root still needs coverage, place one final camera.
+
+### Java Solution
+
+```java
+class Solution {
+    int cameras = 0;
+
+    public int minCameraCover(TreeNode root) {
+        cameras = 0;
+
+        if (dfs(root) == 0) {
+            cameras++;
+        }
+
+        return cameras;
+    }
+
+    // 0 = Needs camera
+    // 1 = Has camera
+    // 2 = Covered
+
+    private int dfs(TreeNode node) {
+        if (node == null) return 2;
+
+        int left = dfs(node.left);
+        int right = dfs(node.right);
+
+        if (left == 0 || right == 0) {
+            cameras++;
+            return 1;
+        }
+
+        if (left == 1 || right == 1) {
+            return 2;
+        }
+
+        return 0;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+---
+
+## Day 21 – Key Learnings
+
+- Vertical Order Traversal
+- BFS and Level Order Traversal
+- Tree Coordinates and Sorting
+- Deepest Leaves Processing
+- Binary Tree Completeness
+- Greedy Algorithms and DFS
+
+**Day 21 Completed!** Continuing my journey towards mastering Data Structures and Algorithms using Java.
+
+#100DaysOfDSA #Day21 #Java #LeetCode #BinaryTree #DataStructures #Algorithms
