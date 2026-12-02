@@ -1,0 +1,295 @@
+# Day 22 – Binary Tree LeetCode Solutions
+
+**Language:** Java  
+**Day:** 22  
+**Problems Solved:** 5
+
+---
+
+## 1. Maximum Level Sum of a Binary Tree
+
+**LeetCode:** [#1161](https://leetcode.com/problems/maximum-level-sum-of-a-binary-tree/)
+
+**Concepts:** Binary Tree, Breadth-First Search (BFS), Level Order Traversal
+
+### Approach
+- Traverse the tree level by level using a queue.
+- Calculate the sum of nodes at each level.
+- Track the maximum sum and its corresponding level.
+- Return the smallest level when sums are equal.
+
+### Java Solution
+
+```java
+class Solution {
+    public int maxLevelSum(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int level = 0;
+        int answer = 1;
+        int maxSum = Integer.MIN_VALUE;
+
+        while (!queue.isEmpty()) {
+            level++;
+            int size = queue.size();
+            int sum = 0;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                sum += node.val;
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+
+            if (sum > maxSum) {
+                maxSum = sum;
+                answer = level;
+            }
+        }
+
+        return answer;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 2. Add One Row to Tree
+
+**LeetCode:** [#623](https://leetcode.com/problems/add-one-row-to-tree/)
+
+**Concepts:** Binary Tree, BFS, Level Order Traversal
+
+### Approach
+- If depth is 1, create a new root.
+- Otherwise, use BFS to reach the level just above the required depth.
+- Insert new nodes as left and right children.
+- Attach the original children to the new nodes.
+
+### Java Solution
+
+```java
+class Solution {
+    public TreeNode addOneRow(TreeNode root, int val, int depth) {
+        if (depth == 1) {
+            TreeNode newRoot = new TreeNode(val);
+            newRoot.left = root;
+            return newRoot;
+        }
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int level = 1;
+
+        while (!queue.isEmpty() && level < depth - 1) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                if (node.left != null)
+                    queue.offer(node.left);
+
+                if (node.right != null)
+                    queue.offer(node.right);
+            }
+
+            level++;
+        }
+
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+
+            TreeNode oldLeft = node.left;
+            TreeNode oldRight = node.right;
+
+            node.left = new TreeNode(val);
+            node.right = new TreeNode(val);
+
+            node.left.left = oldLeft;
+            node.right.right = oldRight;
+        }
+
+        return root;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 3. Delete Nodes And Return Forest
+
+**LeetCode:** [#1110](https://leetcode.com/problems/delete-nodes-and-return-forest/)
+
+**Concepts:** Binary Tree, DFS, HashSet, Recursion
+
+### Approach
+- Store the values to delete in a HashSet.
+- Use DFS to process the tree.
+- When a node is deleted, its children may become new roots.
+- Add all remaining forest roots to the result.
+
+### Java Solution
+
+```java
+class Solution {
+    Set<Integer> deleteSet;
+    List<TreeNode> result;
+
+    public List<TreeNode> delNodes(TreeNode root, int[] to_delete) {
+        deleteSet = new HashSet<>();
+        result = new ArrayList<>();
+
+        for (int value : to_delete) {
+            deleteSet.add(value);
+        }
+
+        dfs(root, true);
+
+        return result;
+    }
+
+    private TreeNode dfs(TreeNode node, boolean isRoot) {
+        if (node == null)
+            return null;
+
+        boolean deleted = deleteSet.contains(node.val);
+
+        if (isRoot && !deleted) {
+            result.add(node);
+        }
+
+        node.left = dfs(node.left, deleted);
+        node.right = dfs(node.right, deleted);
+
+        return deleted ? null : node;
+    }
+}
+```
+
+**Time Complexity:** O(n + d)  
+**Space Complexity:** O(n + d)
+
+Here, `n` is the number of nodes and `d` is the number of values to delete.
+
+---
+
+## 4. Smallest Subtree with all the Deepest Nodes
+
+**LeetCode:** [#865](https://leetcode.com/problems/smallest-subtree-with-all-the-deepest-nodes/)
+
+**Concepts:** Binary Tree, DFS, Recursion, Tree Height
+
+### Approach
+- Recursively calculate the height of the left and right subtrees.
+- If both heights are equal, the current node is the answer.
+- If one side is deeper, continue searching that side.
+- Return the smallest subtree containing all deepest nodes.
+
+### Java Solution
+
+```java
+class Solution {
+    public TreeNode subtreeWithAllDeepest(TreeNode root) {
+        return dfs(root).node;
+    }
+
+    private Result dfs(TreeNode node) {
+        if (node == null) {
+            return new Result(0, null);
+        }
+
+        Result left = dfs(node.left);
+        Result right = dfs(node.right);
+
+        if (left.depth == right.depth) {
+            return new Result(left.depth + 1, node);
+        }
+
+        if (left.depth > right.depth) {
+            return new Result(left.depth + 1, left.node);
+        }
+
+        return new Result(right.depth + 1, right.node);
+    }
+
+    class Result {
+        int depth;
+        TreeNode node;
+
+        Result(int depth, TreeNode node) {
+            this.depth = depth;
+            this.node = node;
+        }
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h), where h is the tree height due to recursion.
+
+---
+
+## 5. Longest ZigZag Path in a Binary Tree
+
+**LeetCode:** [#1372](https://leetcode.com/problems/longest-zigzag-path-in-a-binary-tree/)
+
+**Concepts:** Binary Tree, DFS, Recursion, Dynamic Programming
+
+### Approach
+- Use DFS to explore both left and right directions.
+- Track the current ZigZag length.
+- When moving left, continue the previous right-direction path.
+- When moving right, continue the previous left-direction path.
+- Maintain the maximum ZigZag length.
+
+### Java Solution
+
+```java
+class Solution {
+    int maxLength = 0;
+
+    public int longestZigZag(TreeNode root) {
+        dfs(root, 0, 0);
+        return maxLength;
+    }
+
+    private void dfs(TreeNode node, int left, int right) {
+        if (node == null)
+            return;
+
+        maxLength = Math.max(maxLength, Math.max(left, right));
+
+        dfs(node.left, right + 1, 0);
+        dfs(node.right, 0, left + 1);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h), where h is the tree height due to recursion.
+
+---
+
+## Concepts Covered – Day 22
+
+1. Binary Tree Level Order Traversal
+2. Breadth-First Search (BFS)
+3. Depth-First Search (DFS)
+4. Tree Modification
+5. HashSet
+6. Recursion
+7. Tree Height
+8. ZigZag Traversal Logic
