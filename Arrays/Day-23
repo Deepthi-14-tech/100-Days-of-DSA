@@ -1,0 +1,271 @@
+# Day 23 – Binary Tree LeetCode Solutions
+
+**Language:** Java  
+**Day:** 23  
+**Problems Solved:** 5
+
+---
+
+## 1. Merge Two Binary Trees
+
+**LeetCode:** [#617 – Merge Two Binary Trees](https://leetcode.com/problems/merge-two-binary-trees/)
+
+**Concepts:** Binary Tree, DFS, Recursion
+
+### Approach
+- If one node is null, return the other node.
+- Add the values of both nodes.
+- Recursively merge their left and right children.
+
+### Java Solution
+
+```java
+class Solution {
+    public TreeNode mergeTrees(TreeNode root1, TreeNode root2) {
+        if (root1 == null) return root2;
+        if (root2 == null) return root1;
+
+        root1.val += root2.val;
+
+        root1.left = mergeTrees(root1.left, root2.left);
+        root1.right = mergeTrees(root1.right, root2.right);
+
+        return root1;
+    }
+}
+```
+
+**Time Complexity:** O(n + m)  
+**Space Complexity:** O(h), recursion stack.
+
+---
+
+## 2. Subtree of Another Tree
+
+**LeetCode:** [#572 – Subtree of Another Tree](https://leetcode.com/problems/subtree-of-another-tree/)
+
+**Concepts:** Binary Tree, DFS, Recursion, Tree Comparison
+
+### Approach
+- Check every node in the main tree.
+- Compare its subtree with the given subtree.
+- Use a helper method to check whether two trees are identical.
+
+### Java Solution
+
+```java
+class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        if (root == null) return false;
+
+        if (isSame(root, subRoot)) return true;
+
+        return isSubtree(root.left, subRoot) ||
+               isSubtree(root.right, subRoot);
+    }
+
+    private boolean isSame(TreeNode a, TreeNode b) {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+
+        return a.val == b.val &&
+               isSame(a.left, b.left) &&
+               isSame(a.right, b.right);
+    }
+}
+```
+
+**Time Complexity:** O(n × m) in the worst case  
+**Space Complexity:** O(h), recursion stack.
+
+---
+
+## 3. Most Frequent Subtree Sum
+
+**LeetCode:** [#508 – Most Frequent Subtree Sum](https://leetcode.com/problems/most-frequent-subtree-sum/)
+
+**Concepts:** Binary Tree, DFS, HashMap, Recursion
+
+### Approach
+- Calculate the sum of every subtree using DFS.
+- Store each sum's frequency in a HashMap.
+- Find the maximum frequency.
+- Return all sums having that frequency.
+
+### Java Solution
+
+```java
+class Solution {
+    Map<Integer, Integer> map = new HashMap<>();
+    int maxFreq = 0;
+
+    public int[] findFrequentTreeSum(TreeNode root) {
+        if (root == null) return new int[0];
+
+        calculateSum(root);
+
+        List<Integer> result = new ArrayList<>();
+
+        for (Map.Entry<Integer, Integer> entry : map.entrySet()) {
+            if (entry.getValue() == maxFreq) {
+                result.add(entry.getKey());
+            }
+        }
+
+        return result.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private int calculateSum(TreeNode node) {
+        if (node == null) return 0;
+
+        int sum = node.val +
+                  calculateSum(node.left) +
+                  calculateSum(node.right);
+
+        int freq = map.getOrDefault(sum, 0) + 1;
+        map.put(sum, freq);
+
+        maxFreq = Math.max(maxFreq, freq);
+
+        return sum;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 4. Cousins in Binary Tree
+
+**LeetCode:** [#993 – Cousins in Binary Tree](https://leetcode.com/problems/cousins-in-binary-tree/)
+
+**Concepts:** Binary Tree, BFS, Queue, Level Order Traversal
+
+### Approach
+- Use BFS to traverse the tree level by level.
+- Track the parent of both target nodes.
+- Cousins must be at the same level but have different parents.
+
+### Java Solution
+
+```java
+class Solution {
+    public boolean isCousins(TreeNode root, int x, int y) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            TreeNode parentX = null;
+            TreeNode parentY = null;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                if (node.left != null) {
+                    if (node.left.val == x) parentX = node;
+                    if (node.left.val == y) parentY = node;
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    if (node.right.val == x) parentX = node;
+                    if (node.right.val == y) parentY = node;
+                    queue.offer(node.right);
+                }
+            }
+
+            if (parentX != null || parentY != null) {
+                return parentX != null &&
+                       parentY != null &&
+                       parentX != parentY;
+            }
+        }
+
+        return false;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 5. Flip Binary Tree To Match Preorder Traversal
+
+**LeetCode:** [#971 – Flip Binary Tree To Match Preorder Traversal](https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/)
+
+**Concepts:** Binary Tree, DFS, Preorder Traversal, Greedy
+
+### Approach
+- Traverse the tree in preorder.
+- Compare each visited node with the next expected voyage value.
+- If the left child does not match the next expected value, flip the children.
+- Return the flipped node values or `[-1]` if matching is impossible.
+
+### Java Solution
+
+```java
+class Solution {
+    List<Integer> result = new ArrayList<>();
+    int index = 0;
+    int[] voyage;
+
+    public List<Integer> flipMatchVoyage(TreeNode root, int[] voyage) {
+        this.voyage = voyage;
+
+        if (!dfs(root)) {
+            return Arrays.asList(-1);
+        }
+
+        return result;
+    }
+
+    private boolean dfs(TreeNode node) {
+        if (node == null) return true;
+
+        if (index >= voyage.length || node.val != voyage[index++]) {
+            return false;
+        }
+
+        if (node.left != null &&
+            index < voyage.length &&
+            node.left.val != voyage[index]) {
+
+            result.add(node.val);
+
+            return dfs(node.right) && dfs(node.left);
+        }
+
+        return dfs(node.left) && dfs(node.right);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h), excluding the output list.
+
+---
+
+## Concepts Covered – Day 23
+
+1. Binary Tree Traversal
+2. Depth-First Search (DFS)
+3. Breadth-First Search (BFS)
+4. Recursion
+5. HashMap
+6. Tree Comparison
+7. Preorder Traversal
+8. Greedy Approach
+
+---
+
+### Day 23 Progress
+
+Practiced five Binary Tree problems using Java and strengthened my understanding of recursion, tree traversal, and problem-solving techniques.
+
+**Repository:** [100 Days of DSA](https://github.com/Deepthi-14-tech/100-Days-of-DSA)
