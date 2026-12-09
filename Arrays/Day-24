@@ -1,0 +1,265 @@
+# Day 24 – Binary Tree LeetCode Solutions
+
+**Language:** Java  
+**Day:** 24  
+**Problems Solved:** 5
+
+---
+
+## 1. Binary Tree Tilt
+
+**LeetCode:** [#563 – Binary Tree Tilt](https://leetcode.com/problems/binary-tree-tilt/)
+
+**Concepts:** Binary Tree, DFS, Recursion
+
+### Approach
+- Calculate the sum of the left subtree.
+- Calculate the sum of the right subtree.
+- The tilt of a node is the absolute difference between these sums.
+- Add every node's tilt to the total.
+
+### Java Solution
+
+```java
+class Solution {
+    int totalTilt = 0;
+
+    public int findTilt(TreeNode root) {
+        calculateSum(root);
+        return totalTilt;
+    }
+
+    private int calculateSum(TreeNode node) {
+        if (node == null) return 0;
+
+        int left = calculateSum(node.left);
+        int right = calculateSum(node.right);
+
+        totalTilt += Math.abs(left - right);
+
+        return node.val + left + right;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+---
+
+## 2. Find Bottom Left Tree Value
+
+**LeetCode:** [#513 – Find Bottom Left Tree Value](https://leetcode.com/problems/find-bottom-left-tree-value/)
+
+**Concepts:** Binary Tree, BFS, Queue, Level Order Traversal
+
+### Approach
+- Traverse the tree level by level.
+- Record the first node at each level.
+- The first node of the last level is the answer.
+
+### Java Solution
+
+```java
+class Solution {
+    public int findBottomLeftValue(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int answer = root.val;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                if (i == 0) {
+                    answer = node.val;
+                }
+
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+        }
+
+        return answer;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 3. Path Sum III
+
+**LeetCode:** [#437 – Path Sum III](https://leetcode.com/problems/path-sum-iii/)
+
+**Concepts:** Binary Tree, DFS, Prefix Sum, HashMap, Backtracking
+
+### Approach
+- Maintain a running sum from the root.
+- Use a HashMap to count previously seen prefix sums.
+- Check how many previous sums can form the target path.
+- Backtrack by removing the current prefix sum after exploring the node.
+
+### Java Solution
+
+```java
+class Solution {
+    Map<Long, Integer> prefix = new HashMap<>();
+
+    public int pathSum(TreeNode root, int targetSum) {
+        prefix.put(0L, 1);
+        return dfs(root, 0L, targetSum);
+    }
+
+    private int dfs(TreeNode node, long sum, int target) {
+        if (node == null) return 0;
+
+        sum += node.val;
+
+        int count = prefix.getOrDefault(sum - target, 0);
+
+        prefix.put(sum, prefix.getOrDefault(sum, 0) + 1);
+
+        count += dfs(node.left, sum, target);
+        count += dfs(node.right, sum, target);
+
+        prefix.put(sum, prefix.get(sum) - 1);
+
+        return count;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 4. Construct Binary Tree from Inorder and Postorder Traversal
+
+**LeetCode:** [#106 – Construct Binary Tree from Inorder and Postorder Traversal](https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/)
+
+**Concepts:** Binary Tree, DFS, HashMap, Recursion
+
+### Approach
+- The last element in postorder is the root.
+- Find the root's position in inorder using a HashMap.
+- Build the right subtree first, then the left subtree.
+- Continue recursively until all nodes are constructed.
+
+### Java Solution
+
+```java
+class Solution {
+    Map<Integer, Integer> map = new HashMap<>();
+    int postIndex;
+
+    public TreeNode buildTree(int[] inorder, int[] postorder) {
+        for (int i = 0; i < inorder.length; i++) {
+            map.put(inorder[i], i);
+        }
+
+        postIndex = postorder.length - 1;
+
+        return build(inorder, postorder, 0, inorder.length - 1);
+    }
+
+    private TreeNode build(int[] inorder, int[] postorder,
+                           int left, int right) {
+        if (left > right) return null;
+
+        int value = postorder[postIndex--];
+        TreeNode root = new TreeNode(value);
+
+        int index = map.get(value);
+
+        root.right = build(inorder, postorder, index + 1, right);
+        root.left = build(inorder, postorder, left, index - 1);
+
+        return root;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 5. Binary Tree Coloring Game
+
+**LeetCode:** [#1145 – Binary Tree Coloring Game](https://leetcode.com/problems/binary-tree-coloring-game/)
+
+**Concepts:** Binary Tree, DFS, Recursion, Tree Properties
+
+### Approach
+- Find the node with value `x`.
+- Calculate the sizes of its left and right subtrees.
+- Calculate the number of nodes outside its subtree.
+- The second player wins if they can choose a region containing more than half of all nodes.
+
+### Java Solution
+
+```java
+class Solution {
+    int leftCount = 0;
+    int rightCount = 0;
+
+    public boolean btreeGameWinningMove(TreeNode root, int n, int x) {
+        find(root, x);
+
+        int parentCount = n - leftCount - rightCount - 1;
+
+        return Math.max(parentCount,
+               Math.max(leftCount, rightCount)) > n / 2;
+    }
+
+    private int find(TreeNode node, int x) {
+        if (node == null) return 0;
+
+        int left = find(node.left, x);
+        int right = find(node.right, x);
+
+        if (node.val == x) {
+            leftCount = left;
+            rightCount = right;
+        }
+
+        return left + right + 1;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+---
+
+## Concepts Covered – Day 24
+
+1. Depth-First Search (DFS)
+2. Breadth-First Search (BFS)
+3. Recursion
+4. Prefix Sum
+5. HashMap
+6. Backtracking
+7. Tree Construction
+8. Level Order Traversal
+
+---
+
+### Day 24 Progress
+
+Practiced five Binary Tree problems using Java and strengthened my understanding of DFS, BFS, prefix sums, recursion, and tree construction.
+
+**Repository:** [100 Days of DSA](https://github.com/Deepthi-14-tech/100-Days-of-DSA)
