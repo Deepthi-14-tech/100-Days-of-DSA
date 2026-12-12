@@ -1,0 +1,256 @@
+# 🌳 Day 26 – 100 Days of DSA Challenge
+
+Continuing my **100 Days of Data Structures and Algorithms Challenge** using Java.
+
+Today, I practiced five Binary Tree and Binary Search Tree problems on LeetCode.
+
+## 📌 Problems Solved
+
+| # | LeetCode Problem | Difficulty |
+|---|---|---|
+| 653 | Two Sum IV – Input is a BST | Easy |
+| 783 | Minimum Distance Between BST Nodes | Easy |
+| 897 | Increasing Order Search Tree | Easy |
+| 1448 | Count Good Nodes in Binary Tree | Medium |
+| 671 | Second Minimum Node In a Binary Tree | Easy |
+
+---
+
+## 1. Two Sum IV – Input is a BST
+
+**LeetCode:** [#653](https://leetcode.com/problems/two-sum-iv-input-is-a-bst/)
+
+### Approach
+- Traverse the tree using DFS.
+- Use a HashSet to store visited node values.
+- Check whether the complement (`k - root.val`) exists.
+- Return true if a pair is found.
+
+### Java Solution
+
+```java
+class Solution {
+    Set<Integer> set = new HashSet<>();
+
+    public boolean findTarget(TreeNode root, int k) {
+        if (root == null) return false;
+
+        if (set.contains(k - root.val)) {
+            return true;
+        }
+
+        set.add(root.val);
+
+        return findTarget(root.left, k) ||
+               findTarget(root.right, k);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+**Concepts:** DFS, HashSet, Binary Search Tree
+
+---
+
+## 2. Minimum Distance Between BST Nodes
+
+**LeetCode:** [#783](https://leetcode.com/problems/minimum-distance-between-bst-nodes/)
+
+### Approach
+- Perform inorder traversal.
+- Inorder traversal of a BST produces sorted values.
+- Compare each node with the previous node.
+- Update the minimum difference.
+
+### Java Solution
+
+```java
+class Solution {
+    int prev = -1;
+    int minDiff = Integer.MAX_VALUE;
+
+    public int minDiffInBST(TreeNode root) {
+        inorder(root);
+        return minDiff;
+    }
+
+    void inorder(TreeNode root) {
+        if (root == null) return;
+
+        inorder(root.left);
+
+        if (prev != -1) {
+            minDiff = Math.min(minDiff, root.val - prev);
+        }
+
+        prev = root.val;
+
+        inorder(root.right);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** Inorder Traversal, BST, Recursion
+
+---
+
+## 3. Increasing Order Search Tree
+
+**LeetCode:** [#897](https://leetcode.com/problems/increasing-order-search-tree/)
+
+### Approach
+- Perform inorder traversal.
+- Store the visited nodes in a list.
+- Set each node's left pointer to null.
+- Connect nodes using right pointers in sorted order.
+
+### Java Solution
+
+```java
+class Solution {
+    List<TreeNode> list = new ArrayList<>();
+
+    public TreeNode increasingBST(TreeNode root) {
+        inorder(root);
+
+        TreeNode dummy = new TreeNode(0);
+        TreeNode current = dummy;
+
+        for (TreeNode node : list) {
+            node.left = null;
+            current.right = node;
+            current = node;
+        }
+
+        return dummy.right;
+    }
+
+    void inorder(TreeNode root) {
+        if (root == null) return;
+
+        inorder(root.left);
+        list.add(root);
+        inorder(root.right);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+**Concepts:** Inorder Traversal, Tree Modification, Recursion
+
+---
+
+## 4. Count Good Nodes in Binary Tree
+
+**LeetCode:** [#1448](https://leetcode.com/problems/count-good-nodes-in-binary-tree/)
+
+### Approach
+- Use DFS to traverse the tree.
+- Maintain the maximum value encountered along the current root-to-node path.
+- A node is good if its value is greater than or equal to that maximum.
+- Count all good nodes.
+
+### Java Solution
+
+```java
+class Solution {
+    public int goodNodes(TreeNode root) {
+        return dfs(root, Integer.MIN_VALUE);
+    }
+
+    int dfs(TreeNode root, int maxValue) {
+        if (root == null) return 0;
+
+        int count = 0;
+
+        if (root.val >= maxValue) {
+            count = 1;
+        }
+
+        maxValue = Math.max(maxValue, root.val);
+
+        count += dfs(root.left, maxValue);
+        count += dfs(root.right, maxValue);
+
+        return count;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** DFS, Recursion, Maximum Tracking
+
+---
+
+## 5. Second Minimum Node In a Binary Tree
+
+**LeetCode:** [#671](https://leetcode.com/problems/second-minimum-node-in-a-binary-tree/)
+
+### Approach
+- The root contains the minimum value in this special binary tree.
+- Traverse all nodes using DFS.
+- Find the smallest value greater than the root value.
+- Return -1 if no second minimum value exists.
+
+### Java Solution
+
+```java
+class Solution {
+    long secondMin = Long.MAX_VALUE;
+
+    public int findSecondMinimumValue(TreeNode root) {
+        dfs(root, root.val);
+
+        return secondMin == Long.MAX_VALUE
+            ? -1
+            : (int) secondMin;
+    }
+
+    void dfs(TreeNode root, int minValue) {
+        if (root == null) return;
+
+        if (root.val > minValue) {
+            secondMin = Math.min(secondMin, root.val);
+        }
+
+        dfs(root.left, minValue);
+        dfs(root.right, minValue);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** DFS, Tree Traversal, Minimum Tracking
+
+---
+
+## 📚 Key Learnings
+
+1. Practiced DFS traversal in Binary Trees.
+2. Understood how HashSet helps solve Two Sum problems.
+3. Learned how inorder traversal produces sorted BST values.
+4. Practiced modifying tree structures.
+5. Improved recursion and maximum/minimum tracking skills.
+
+## 🎯 Day 26 Progress
+
+**Topic:** Binary Trees & Binary Search Trees  
+**Language:** Java  
+**Problems Practiced:** 5
+
+---
+
+⭐ Every day is a new opportunity to improve problem-solving skills!
+
+#100DaysOfDSA #Java #LeetCode #BinaryTree #BinarySearchTree #DSA #CodingChallenge
