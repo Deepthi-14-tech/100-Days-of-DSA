@@ -1,0 +1,289 @@
+# 🌳 Day 27 – 100 Days of DSA Challenge
+
+Continuing my **100 Days of Data Structures and Algorithms Challenge** using Java.
+
+Today, I practiced five new LeetCode problems focused on Binary Trees.
+
+## 📌 Problems Practiced
+
+| # | LeetCode Problem | Difficulty |
+|---|---|---|
+| 872 | Leaf-Similar Trees | Easy |
+| 687 | Longest Univalue Path | Medium |
+| 988 | Smallest String Starting From Leaf | Medium |
+| 1339 | Maximum Product of Splitted Binary Tree | Medium |
+| 2265 | Count Nodes Equal to Average of Subtree | Medium |
+
+---
+
+## 1. Leaf-Similar Trees
+
+**LeetCode:** [#872](https://leetcode.com/problems/leaf-similar-trees/)
+
+### Approach
+- Traverse both trees using DFS.
+- Collect leaf node values in separate lists.
+- Compare both lists.
+- Return true if the leaf sequences are identical.
+
+### Java Solution
+
+```java
+class Solution {
+    public boolean leafSimilar(TreeNode root1, TreeNode root2) {
+        List<Integer> a = new ArrayList<>();
+        List<Integer> b = new ArrayList<>();
+
+        getLeaves(root1, a);
+        getLeaves(root2, b);
+
+        return a.equals(b);
+    }
+
+    void getLeaves(TreeNode root, List<Integer> list) {
+        if (root == null) return;
+
+        if (root.left == null && root.right == null) {
+            list.add(root.val);
+            return;
+        }
+
+        getLeaves(root.left, list);
+        getLeaves(root.right, list);
+    }
+}
+```
+
+**Time Complexity:** O(n + m)  
+**Space Complexity:** O(n + m)
+
+**Concepts:** DFS, Recursion, Leaf Nodes, ArrayList
+
+---
+
+## 2. Longest Univalue Path
+
+**LeetCode:** [#687](https://leetcode.com/problems/longest-univalue-path/)
+
+### Approach
+- Use DFS to calculate matching-value paths.
+- Check whether the left and right child values match the current node.
+- Update the maximum path using both directions.
+- Return the longest single direction to the parent.
+
+### Java Solution
+
+```java
+class Solution {
+    int maxLength = 0;
+
+    public int longestUnivaluePath(TreeNode root) {
+        dfs(root);
+        return maxLength;
+    }
+
+    int dfs(TreeNode root) {
+        if (root == null) return 0;
+
+        int left = dfs(root.left);
+        int right = dfs(root.right);
+
+        int leftPath = 0;
+        int rightPath = 0;
+
+        if (root.left != null && root.left.val == root.val) {
+            leftPath = left + 1;
+        }
+
+        if (root.right != null && root.right.val == root.val) {
+            rightPath = right + 1;
+        }
+
+        maxLength = Math.max(maxLength, leftPath + rightPath);
+
+        return Math.max(leftPath, rightPath);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** DFS, Recursion, Tree Paths, Backtracking
+
+---
+
+## 3. Smallest String Starting From Leaf
+
+**LeetCode:** [#988](https://leetcode.com/problems/smallest-string-starting-from-leaf/)
+
+### Approach
+- Traverse the tree using DFS.
+- Convert each node value into a character.
+- Build a path from root to leaf.
+- Reverse the path at each leaf to get the required leaf-to-root string.
+- Compare strings and retain the lexicographically smallest one.
+
+### Java Solution
+
+```java
+class Solution {
+    String result = null;
+
+    public String smallestFromLeaf(TreeNode root) {
+        dfs(root, new StringBuilder());
+        return result;
+    }
+
+    void dfs(TreeNode root, StringBuilder path) {
+        if (root == null) return;
+
+        path.append((char) ('a' + root.val));
+
+        if (root.left == null && root.right == null) {
+            String candidate = path.reverse().toString();
+            path.reverse();
+
+            if (result == null || candidate.compareTo(result) < 0) {
+                result = candidate;
+            }
+        } else {
+            dfs(root.left, path);
+            dfs(root.right, path);
+        }
+
+        path.deleteCharAt(path.length() - 1);
+    }
+}
+```
+
+**Time Complexity:** O(n × h)  
+**Space Complexity:** O(h), excluding temporary string allocations.
+
+**Concepts:** DFS, StringBuilder, String Reversal, Lexicographical Comparison
+
+---
+
+## 4. Maximum Product of Splitted Binary Tree
+
+**LeetCode:** [#1339](https://leetcode.com/problems/maximum-product-of-splitted-binary-tree/)
+
+### Approach
+- Calculate the total sum of the tree.
+- Find every subtree sum using DFS.
+- Calculate the product of the subtree sum and the remaining tree sum.
+- Track the maximum product.
+- Return the result modulo 10⁹ + 7.
+
+### Java Solution
+
+```java
+class Solution {
+    long total = 0;
+    long maxProduct = 0;
+    final long MOD = 1000000007;
+
+    public int maxProduct(TreeNode root) {
+        total = sum(root);
+        calculate(root);
+
+        return (int) (maxProduct % MOD);
+    }
+
+    long sum(TreeNode root) {
+        if (root == null) return 0;
+
+        return root.val + sum(root.left) + sum(root.right);
+    }
+
+    long calculate(TreeNode root) {
+        if (root == null) return 0;
+
+        long current = root.val
+                     + calculate(root.left)
+                     + calculate(root.right);
+
+        long product = current * (total - current);
+
+        maxProduct = Math.max(maxProduct, product);
+
+        return current;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** DFS, Subtree Sum, Recursion, Mathematical Calculation
+
+---
+
+## 5. Count Nodes Equal to Average of Subtree
+
+**LeetCode:** [#2265](https://leetcode.com/problems/count-nodes-equal-to-average-of-subtree/)
+
+### Approach
+- Use DFS to calculate the sum and number of nodes in each subtree.
+- Calculate the integer average.
+- Compare the average with the current node value.
+- Increment the count when both are equal.
+
+### Java Solution
+
+```java
+class Solution {
+    int count = 0;
+
+    public int averageOfSubtree(TreeNode root) {
+        dfs(root);
+        return count;
+    }
+
+    int[] dfs(TreeNode root) {
+        if (root == null) {
+            return new int[]{0, 0};
+        }
+
+        int[] left = dfs(root.left);
+        int[] right = dfs(root.right);
+
+        int sum = root.val + left[0] + right[0];
+        int nodes = 1 + left[1] + right[1];
+
+        if (root.val == sum / nodes) {
+            count++;
+        }
+
+        return new int[]{sum, nodes};
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** DFS, Subtree Calculation, Recursion, Integer Average
+
+---
+
+## 📚 Key Learnings
+
+1. Practiced DFS traversal and recursion.
+2. Understood how to identify and compare leaf sequences.
+3. Learned to calculate paths with matching node values.
+4. Practiced string manipulation and lexicographical comparison.
+5. Improved understanding of subtree sums and averages.
+
+## 🎯 Day 27 Summary
+
+- **Topic:** Binary Trees
+- **Language:** Java
+- **Problems Practiced:** 5
+- **Main Concepts:** DFS, Recursion, Tree Paths, Subtree Calculations
+
+---
+
+⭐ Consistency is the key to mastering DSA. One day, five problems, and continuous improvement!
+
+#100DaysOfDSA #Java #LeetCode #BinaryTree #DSA #CodingChallenge
