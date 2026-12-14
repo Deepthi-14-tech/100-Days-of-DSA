@@ -1,0 +1,339 @@
+# 🌳 Day 28 – 100 Days of DSA Challenge
+
+Continuing my **100 Days of Data Structures and Algorithms Challenge** using Java.
+
+Today, I practiced five new LeetCode problems focused on Binary Trees and Binary Search Trees.
+
+## 📌 Problems Practiced
+
+| # | LeetCode Problem | Difficulty |
+|---|---|---|
+| 1261 | Find Elements in a Contaminated Binary Tree | Medium |
+| 1305 | All Elements in Two Binary Search Trees | Medium |
+| 1530 | Number of Good Leaf Nodes Pairs | Medium |
+| 2415 | Reverse Odd Levels of Binary Tree | Medium |
+| 2471 | Minimum Number of Operations to Sort a Binary Tree by Level | Medium |
+
+---
+
+## 1. Find Elements in a Contaminated Binary Tree
+
+**LeetCode:** [#1261](https://leetcode.com/problems/find-elements-in-a-contaminated-binary-tree/)
+
+### Approach
+- Recover the tree using the given node-value rules.
+- The root value is 0.
+- The left child value is `2 * x + 1`.
+- The right child value is `2 * x + 2`.
+- Store recovered values in a HashSet for quick searching.
+
+### Java Solution
+
+```java
+class FindElements {
+    Set<Integer> values = new HashSet<>();
+
+    public FindElements(TreeNode root) {
+        recover(root, 0);
+    }
+
+    void recover(TreeNode root, int value) {
+        if (root == null) return;
+
+        root.val = value;
+        values.add(value);
+
+        recover(root.left, 2 * value + 1);
+        recover(root.right, 2 * value + 2);
+    }
+
+    public boolean find(int target) {
+        return values.contains(target);
+    }
+}
+```
+
+**Time Complexity:** O(n) for recovery, O(1) average for search  
+**Space Complexity:** O(n)
+
+**Concepts:** DFS, HashSet, Tree Recovery, Recursion
+
+---
+
+## 2. All Elements in Two Binary Search Trees
+
+**LeetCode:** [#1305](https://leetcode.com/problems/all-elements-in-two-binary-search-trees/)
+
+### Approach
+- Perform inorder traversal on both BSTs.
+- Store their elements in two sorted lists.
+- Merge the lists using two pointers.
+- Return the combined sorted list.
+
+### Java Solution
+
+```java
+class Solution {
+    public List<Integer> getAllElements(
+        TreeNode root1, TreeNode root2) {
+
+        List<Integer> a = new ArrayList<>();
+        List<Integer> b = new ArrayList<>();
+
+        inorder(root1, a);
+        inorder(root2, b);
+
+        List<Integer> result = new ArrayList<>();
+
+        int i = 0, j = 0;
+
+        while (i < a.size() && j < b.size()) {
+            if (a.get(i) <= b.get(j)) {
+                result.add(a.get(i++));
+            } else {
+                result.add(b.get(j++));
+            }
+        }
+
+        while (i < a.size()) result.add(a.get(i++));
+        while (j < b.size()) result.add(b.get(j++));
+
+        return result;
+    }
+
+    void inorder(TreeNode root, List<Integer> list) {
+        if (root == null) return;
+
+        inorder(root.left, list);
+        list.add(root.val);
+        inorder(root.right, list);
+    }
+}
+```
+
+**Time Complexity:** O(n + m)  
+**Space Complexity:** O(n + m)
+
+**Concepts:** Inorder Traversal, BST, Sorting, Two Pointers
+
+---
+
+## 3. Number of Good Leaf Nodes Pairs
+
+**LeetCode:** [#1530](https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/)
+
+### Approach
+- Use DFS to find leaf nodes.
+- Return the distances of descendant leaves from the current node.
+- Combine left and right subtree distances.
+- Count pairs whose total distance is less than or equal to the given limit.
+
+### Java Solution
+
+```java
+class Solution {
+    int count = 0;
+
+    public int countPairs(TreeNode root, int distance) {
+        dfs(root, distance);
+        return count;
+    }
+
+    List<Integer> dfs(TreeNode root, int distance) {
+        List<Integer> result = new ArrayList<>();
+
+        if (root == null) return result;
+
+        if (root.left == null && root.right == null) {
+            result.add(1);
+            return result;
+        }
+
+        List<Integer> left = dfs(root.left, distance);
+        List<Integer> right = dfs(root.right, distance);
+
+        for (int l : left) {
+            for (int r : right) {
+                if (l + r <= distance) {
+                    count++;
+                }
+            }
+        }
+
+        for (int d : left) {
+            if (d + 1 < distance) {
+                result.add(d + 1);
+            }
+        }
+
+        for (int d : right) {
+            if (d + 1 < distance) {
+                result.add(d + 1);
+            }
+        }
+
+        return result;
+    }
+}
+```
+
+**Time Complexity:** O(n × d²) upper bound  
+**Space Complexity:** O(n × d) upper bound across recursive results, where d is the distance limit.
+
+**Concepts:** DFS, Leaf Nodes, Recursion, Tree Distance
+
+---
+
+## 4. Reverse Odd Levels of Binary Tree
+
+**LeetCode:** [#2415](https://leetcode.com/problems/reverse-odd-levels-of-binary-tree/)
+
+### Approach
+- Use two pointers to traverse symmetric nodes.
+- Start with the left and right children of the root.
+- Swap their values at odd levels.
+- Continue recursively through opposite-side children.
+
+### Java Solution
+
+```java
+class Solution {
+    public TreeNode reverseOddLevels(TreeNode root) {
+        if (root == null) return null;
+
+        dfs(root.left, root.right, 1);
+        return root;
+    }
+
+    void dfs(TreeNode left, TreeNode right, int level) {
+        if (left == null || right == null) return;
+
+        if (level % 2 == 1) {
+            int temp = left.val;
+            left.val = right.val;
+            right.val = temp;
+        }
+
+        dfs(left.left, right.right, level + 1);
+        dfs(left.right, right.left, level + 1);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h)
+
+**Concepts:** DFS, Recursion, Level Traversal, Tree Modification
+
+---
+
+## 5. Minimum Number of Operations to Sort a Binary Tree by Level
+
+**LeetCode:** [#2471](https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/)
+
+### Approach
+- Use BFS to traverse the tree level by level.
+- Store the values of each level in an array.
+- Sort the values while keeping track of their original indices.
+- Use cycle detection to calculate the minimum swaps needed.
+- Add the swaps for all levels.
+
+### Java Solution
+
+```java
+class Solution {
+    public int minimumOperations(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int operations = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            int[] arr = new int[size];
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                arr[i] = node.val;
+
+                if (node.left != null) {
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    queue.offer(node.right);
+                }
+            }
+
+            operations += minSwaps(arr);
+        }
+
+        return operations;
+    }
+
+    int minSwaps(int[] arr) {
+        int n = arr.length;
+        int[][] sorted = new int[n][2];
+
+        for (int i = 0; i < n; i++) {
+            sorted[i][0] = arr[i];
+            sorted[i][1] = i;
+        }
+
+        Arrays.sort(sorted, (a, b) ->
+            Integer.compare(a[0], b[0])
+        );
+
+        boolean[] visited = new boolean[n];
+        int swaps = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (visited[i] || sorted[i][1] == i) {
+                continue;
+            }
+
+            int cycle = 0;
+            int j = i;
+
+            while (!visited[j]) {
+                visited[j] = true;
+                j = sorted[j][1];
+                cycle++;
+            }
+
+            swaps += cycle - 1;
+        }
+
+        return swaps;
+    }
+}
+```
+
+**Time Complexity:** O(n log n)  
+**Space Complexity:** O(n)
+
+**Concepts:** BFS, Sorting, Cycle Detection, Minimum Swaps
+
+---
+
+## 📚 Key Learnings
+
+1. Learned how to recover a contaminated binary tree.
+2. Practiced inorder traversal and merging sorted lists.
+3. Understood how to calculate distances between leaf nodes.
+4. Practiced reversing values at odd levels.
+5. Learned minimum swaps using cycle detection.
+6. Improved understanding of BFS and DFS.
+
+## 🎯 Day 28 Summary
+
+- **Topic:** Binary Trees and Binary Search Trees
+- **Language:** Java
+- **Problems Practiced:** 5
+- **Main Concepts:** BFS, DFS, Recursion, HashSet, Two Pointers, Sorting, Cycle Detection
+
+---
+
+⭐ Consistency is the key to mastering DSA. Learning something new every day!
+
+#100DaysOfDSA #Java #LeetCode #BinaryTree #BinarySearchTree #DSA #CodingChallenge
