@@ -1,0 +1,285 @@
+# Day 29 – 100 Days of DSA Challenge 🚀
+
+## Problems Solved
+
+| # | LeetCode Problem | Topic |
+|---|---|---|
+| 1382 | Balance a Binary Search Tree | BST |
+| 2096 | Step-By-Step Directions From a Binary Tree Node to Another | Binary Tree / LCA |
+| 2583 | Kth Largest Sum in a Binary Tree | BFS / Priority Queue |
+| 2641 | Cousins in Binary Tree II | Level Order Traversal |
+| 951 | Flip Equivalent Binary Trees | Recursion |
+
+---
+
+## 1. Balance a Binary Search Tree – 1382
+
+**Approach:**
+- Perform inorder traversal to get sorted node values.
+- Rebuild a balanced BST using the middle element as the root.
+- Recursively build the left and right subtrees.
+
+```java
+class Solution {
+    List<Integer> values = new ArrayList<>();
+
+    public TreeNode balanceBST(TreeNode root) {
+        inorder(root);
+        return build(0, values.size() - 1);
+    }
+
+    void inorder(TreeNode root) {
+        if (root == null) return;
+
+        inorder(root.left);
+        values.add(root.val);
+        inorder(root.right);
+    }
+
+    TreeNode build(int left, int right) {
+        if (left > right) return null;
+
+        int mid = left + (right - left) / 2;
+        TreeNode root = new TreeNode(values.get(mid));
+
+        root.left = build(left, mid - 1);
+        root.right = build(mid + 1, right);
+
+        return root;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 2. Step-By-Step Directions From a Binary Tree Node to Another – 2096
+
+**Approach:**
+- Find the Lowest Common Ancestor (LCA).
+- Find the path from the LCA to the start node.
+- Find the path from the LCA to the destination node.
+- Replace the start path with `U` movements and append the destination path.
+
+```java
+class Solution {
+    public String getDirections(TreeNode root, int startValue, int destValue) {
+        TreeNode lca = findLCA(root, startValue, destValue);
+
+        StringBuilder startPath = new StringBuilder();
+        StringBuilder destPath = new StringBuilder();
+
+        findPath(lca, startValue, startPath);
+        findPath(lca, destValue, destPath);
+
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < startPath.length(); i++) {
+            result.append('U');
+        }
+
+        result.append(destPath);
+
+        return result.toString();
+    }
+
+    TreeNode findLCA(TreeNode root, int p, int q) {
+        if (root == null || root.val == p || root.val == q) {
+            return root;
+        }
+
+        TreeNode left = findLCA(root.left, p, q);
+        TreeNode right = findLCA(root.right, p, q);
+
+        if (left != null && right != null) return root;
+
+        return left != null ? left : right;
+    }
+
+    boolean findPath(TreeNode root, int target, StringBuilder path) {
+        if (root == null) return false;
+        if (root.val == target) return true;
+
+        path.append('L');
+        if (findPath(root.left, target, path)) return true;
+        path.deleteCharAt(path.length() - 1);
+
+        path.append('R');
+        if (findPath(root.right, target, path)) return true;
+        path.deleteCharAt(path.length() - 1);
+
+        return false;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 3. Kth Largest Sum in a Binary Tree – 2583
+
+**Approach:**
+- Use BFS to calculate the sum of every level.
+- Store level sums in a min-heap of size `k`.
+- The heap's smallest element is the kth largest level sum.
+
+```java
+class Solution {
+    public long kthLargestLevelSum(TreeNode root, int k) {
+        Queue<TreeNode> queue = new LinkedList<>();
+        PriorityQueue<Long> pq = new PriorityQueue<>();
+
+        queue.offer(root);
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            long sum = 0;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+                sum += node.val;
+
+                if (node.left != null) queue.offer(node.left);
+                if (node.right != null) queue.offer(node.right);
+            }
+
+            pq.offer(sum);
+
+            if (pq.size() > k) {
+                pq.poll();
+            }
+        }
+
+        return pq.size() < k ? -1 : pq.peek();
+    }
+}
+```
+
+**Time Complexity:** O(n + h log k), where h is the number of levels.  
+**Space Complexity:** O(w + k), where w is the maximum tree width.
+
+---
+
+## 4. Cousins in Binary Tree II – 2641
+
+**Approach:**
+- Use level order traversal (BFS).
+- Calculate the total sum of all children at the next level.
+- For each parent, calculate the sum of its own children.
+- Update each child with the total level sum minus its sibling-group sum.
+- Set the root value to zero.
+
+```java
+class Solution {
+    public TreeNode replaceValueInTree(TreeNode root) {
+        Queue<TreeNode> queue = new LinkedList<>();
+
+        queue.offer(root);
+        root.val = 0;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            int levelSum = 0;
+
+            // Calculate the original values of all children
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                if (node.left != null) {
+                    levelSum += node.left.val;
+                }
+
+                if (node.right != null) {
+                    levelSum += node.right.val;
+                }
+
+                queue.offer(node);
+            }
+
+            // Update children using the original sibling sums
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                int siblingSum = 0;
+
+                if (node.left != null) siblingSum += node.left.val;
+                if (node.right != null) siblingSum += node.right.val;
+
+                if (node.left != null) {
+                    node.left.val = levelSum - siblingSum;
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null) {
+                    node.right.val = levelSum - siblingSum;
+                    queue.offer(node.right);
+                }
+            }
+        }
+
+        return root;
+    }
+}
+```
+
+**Example:**
+
+Input: `root = [5,4,9,1,10,null,7]`
+
+Output: `[0,0,0,7,7,null,11]`
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(w), where w is the maximum tree width.
+
+---
+
+## 5. Flip Equivalent Binary Trees – 951
+
+**Approach:**
+- If both nodes are null, they are equivalent.
+- If one node is null or their values differ, return false.
+- Recursively check both normal and flipped child arrangements.
+
+```java
+class Solution {
+    public boolean flipEquiv(TreeNode root1, TreeNode root2) {
+        if (root1 == null && root2 == null) return true;
+
+        if (root1 == null || root2 == null) return false;
+
+        if (root1.val != root2.val) return false;
+
+        return
+            (flipEquiv(root1.left, root2.left) &&
+             flipEquiv(root1.right, root2.right))
+            ||
+            (flipEquiv(root1.left, root2.right) &&
+             flipEquiv(root1.right, root2.left));
+    }
+}
+```
+
+**Time Complexity:** O(n × m) worst case  
+**Space Complexity:** O(h1 + h2) recursion stack.
+
+---
+
+## Key Concepts Practiced
+
+- Binary Search Trees
+- Inorder Traversal
+- Lowest Common Ancestor
+- Breadth-First Search (BFS)
+- Priority Queue / Min Heap
+- Recursion
+- Tree Transformation
+
+---
+
+**Day 29 – Keep Learning, Keep Growing! 🌱**
+
+#100DaysOfDSA #Java #LeetCode #BinaryTree #DSA #CodingChallenge
