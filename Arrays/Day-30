@@ -1,0 +1,306 @@
+# Day 30 – 100 Days of DSA Challenge 🚀
+
+## Problems Solved
+
+| # | LeetCode Problem | Topic |
+|---|---|---|
+| 606 | Construct String from Binary Tree | Recursion |
+| 1080 | Insufficient Nodes in Root to Leaf Paths | DFS |
+| 2196 | Create Binary Tree From Descriptions | HashMap |
+| 2385 | Amount of Time for Binary Tree to Be Infected | BFS / Graph |
+| 2476 | Closest Nodes Queries in a Binary Search Tree | BST / Binary Search |
+
+---
+
+## 1. Construct String from Binary Tree – 606
+
+**Approach:**
+- Use preorder traversal.
+- Add the node value to the result.
+- Add parentheses for child nodes.
+- Include empty parentheses for a missing left child when a right child exists.
+
+```java
+class Solution {
+    StringBuilder sb = new StringBuilder();
+
+    public String tree2str(TreeNode root) {
+        build(root);
+        return sb.toString();
+    }
+
+    void build(TreeNode root) {
+        if (root == null) return;
+
+        sb.append(root.val);
+
+        if (root.left != null || root.right != null) {
+            sb.append("(");
+            build(root.left);
+            sb.append(")");
+        }
+
+        if (root.right != null) {
+            sb.append("(");
+            build(root.right);
+            sb.append(")");
+        }
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h) auxiliary recursion space, excluding the output string.
+
+---
+
+## 2. Insufficient Nodes in Root to Leaf Paths – 1080
+
+**Approach:**
+- Use DFS to calculate the running sum from the root.
+- At each leaf, check whether the path sum is at least the given limit.
+- Remove insufficient leaves.
+- Remove a parent if both its children become null.
+
+```java
+class Solution {
+    public TreeNode sufficientSubset(TreeNode root, int limit) {
+        return dfs(root, 0, limit);
+    }
+
+    private TreeNode dfs(TreeNode node, int sum, int limit) {
+        if (node == null) return null;
+
+        sum += node.val;
+
+        if (node.left == null && node.right == null) {
+            return sum < limit ? null : node;
+        }
+
+        node.left = dfs(node.left, sum, limit);
+        node.right = dfs(node.right, sum, limit);
+
+        if (node.left == null && node.right == null) {
+            return null;
+        }
+
+        return node;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h) recursion stack.
+
+---
+
+## 3. Create Binary Tree From Descriptions – 2196
+
+**Approach:**
+- Use a HashMap to create and store tree nodes.
+- Connect each child to its parent.
+- Store all child values in a HashSet.
+- The node that never appears as a child is the root.
+
+```java
+class Solution {
+    public TreeNode createBinaryTree(int[][] descriptions) {
+        Map<Integer, TreeNode> map = new HashMap<>();
+        Set<Integer> children = new HashSet<>();
+
+        for (int[] d : descriptions) {
+            int parent = d[0];
+            int child = d[1];
+            int isLeft = d[2];
+
+            map.putIfAbsent(parent, new TreeNode(parent));
+            map.putIfAbsent(child, new TreeNode(child));
+
+            if (isLeft == 1) {
+                map.get(parent).left = map.get(child);
+            } else {
+                map.get(parent).right = map.get(child);
+            }
+
+            children.add(child);
+        }
+
+        for (int value : map.keySet()) {
+            if (!children.contains(value)) {
+                return map.get(value);
+            }
+        }
+
+        return null;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 4. Amount of Time for Binary Tree to Be Infected – 2385
+
+**Approach:**
+- Store each node's parent using a HashMap.
+- Find the starting node.
+- Use BFS to spread infection to the left child, right child, and parent.
+- Count the number of levels needed to infect every node.
+
+```java
+class Solution {
+    Map<TreeNode, TreeNode> parent = new HashMap<>();
+
+    public int amountOfTime(TreeNode root, int start) {
+        findParent(root, null);
+
+        TreeNode startNode = findNode(root, start);
+
+        Queue<TreeNode> queue = new LinkedList<>();
+        Set<TreeNode> visited = new HashSet<>();
+
+        queue.offer(startNode);
+        visited.add(startNode);
+
+        int time = -1;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            time++;
+
+            for (int i = 0; i < size; i++) {
+                TreeNode node = queue.poll();
+
+                if (node.left != null &&
+                    visited.add(node.left)) {
+                    queue.offer(node.left);
+                }
+
+                if (node.right != null &&
+                    visited.add(node.right)) {
+                    queue.offer(node.right);
+                }
+
+                TreeNode p = parent.get(node);
+
+                if (p != null && visited.add(p)) {
+                    queue.offer(p);
+                }
+            }
+        }
+
+        return time;
+    }
+
+    void findParent(TreeNode node, TreeNode p) {
+        if (node == null) return;
+
+        parent.put(node, p);
+
+        findParent(node.left, node);
+        findParent(node.right, node);
+    }
+
+    TreeNode findNode(TreeNode node, int start) {
+        if (node == null) return null;
+
+        if (node.val == start) return node;
+
+        TreeNode left = findNode(node.left, start);
+
+        if (left != null) return left;
+
+        return findNode(node.right, start);
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 5. Closest Nodes Queries in a Binary Search Tree – 2476
+
+**Approach:**
+- Perform inorder traversal to store BST values in sorted order.
+- For each query, use binary search.
+- Find the greatest value less than or equal to the query (floor).
+- Find the smallest value greater than or equal to the query (ceiling).
+- Return `-1` if either value does not exist.
+
+```java
+class Solution {
+    List<Integer> values = new ArrayList<>();
+
+    public List<List<Integer>> closestNodes(
+        TreeNode root, List<Integer> queries) {
+
+        inorder(root);
+
+        List<List<Integer>> result = new ArrayList<>();
+
+        for (int q : queries) {
+            int floor = -1;
+            int ceil = -1;
+
+            int left = 0;
+            int right = values.size() - 1;
+
+            while (left <= right) {
+                int mid = left + (right - left) / 2;
+                int value = values.get(mid);
+
+                if (value == q) {
+                    floor = ceil = q;
+                    break;
+                } else if (value < q) {
+                    floor = value;
+                    left = mid + 1;
+                } else {
+                    ceil = value;
+                    right = mid - 1;
+                }
+            }
+
+            result.add(Arrays.asList(floor, ceil));
+        }
+
+        return result;
+    }
+
+    void inorder(TreeNode root) {
+        if (root == null) return;
+
+        inorder(root.left);
+        values.add(root.val);
+        inorder(root.right);
+    }
+}
+```
+
+**Time Complexity:** O(n + m log n), where m is the number of queries.  
+**Space Complexity:** O(n), excluding the output.
+
+---
+
+## Key Concepts Practiced
+
+- Preorder Traversal
+- Depth-First Search (DFS)
+- Breadth-First Search (BFS)
+- HashMap and HashSet
+- Binary Search
+- Binary Search Trees
+- Tree Construction
+- Graph Traversal
+
+---
+
+**Day 30 – 30 Days of Consistent Learning! 🎯**
+
+One problem at a time. One day at a time. Keep growing! 🌱
+
+#100DaysOfDSA #Java #LeetCode #BinaryTree #DSA #ProblemSolving
