@@ -1,0 +1,219 @@
+# Day 31 – 100 Days of DSA Challenge 🚀
+
+## Problems Solved
+
+| # | LeetCode Problem | Topic |
+|---|---|---|
+| 2236 | Root Equals Sum of Children | Binary Tree |
+| 2331 | Evaluate Boolean Binary Tree | Recursion / DFS |
+| 1367 | Linked List in Binary Tree | DFS / Linked List |
+| 2049 | Count Nodes With the Highest Score | Tree Traversal |
+| 2673 | Make Costs of Paths Equal in a Binary Tree | Greedy Algorithm |
+
+---
+
+## 1. Root Equals Sum of Children – 2236
+
+**Approach:**
+- Access the root node and its two children.
+- Check whether the root value equals the sum of both child values.
+
+```java
+class Solution {
+    public boolean checkTree(TreeNode root) {
+        return root.val == root.left.val + root.right.val;
+    }
+}
+```
+
+**Time Complexity:** O(1)  
+**Space Complexity:** O(1)
+
+---
+
+## 2. Evaluate Boolean Binary Tree – 2331
+
+**Approach:**
+- Leaf node value 0 represents false.
+- Leaf node value 1 represents true.
+- Value 2 represents OR operation.
+- Value 3 represents AND operation.
+- Recursively evaluate the left and right subtrees.
+
+```java
+class Solution {
+    public boolean evaluateTree(TreeNode root) {
+        if (root.left == null && root.right == null) {
+            return root.val == 1;
+        }
+
+        boolean left = evaluateTree(root.left);
+        boolean right = evaluateTree(root.right);
+
+        if (root.val == 2) {
+            return left || right;
+        }
+
+        return left && right;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(h), where h is the tree height.
+
+---
+
+## 3. Linked List in Binary Tree – 1367
+
+**Approach:**
+- Check whether the linked list starts at the current tree node.
+- If values match, recursively check the next linked-list node in either child.
+- If the match fails, try starting from the left and right subtrees.
+
+```java
+class Solution {
+    public boolean isSubPath(ListNode head, TreeNode root) {
+        if (root == null) return false;
+
+        return check(head, root)
+            || isSubPath(head, root.left)
+            || isSubPath(head, root.right);
+    }
+
+    private boolean check(ListNode head, TreeNode root) {
+        if (head == null) return true;
+        if (root == null) return false;
+
+        if (head.val != root.val) return false;
+
+        return check(head.next, root.left)
+            || check(head.next, root.right);
+    }
+}
+```
+
+**Time Complexity:** O(n × m), where n is the number of tree nodes and m is the linked-list length.  
+**Space Complexity:** O(h + m), where h is the tree height.
+
+---
+
+## 4. Count Nodes With the Highest Score – 2049
+
+**Approach:**
+- Build the tree using the parent array.
+- Use DFS to calculate the size of each node's subtree.
+- Calculate the sizes of the remaining tree components after removing each node.
+- Multiply the component sizes to get the score.
+- Count the nodes having the maximum score.
+
+```java
+class Solution {
+    long maxScore = 0;
+    int count = 0;
+    int n;
+
+    public int countHighestScoreNodes(int[] parents) {
+        n = parents.length;
+
+        List<Integer>[] children = new ArrayList[n];
+
+        for (int i = 0; i < n; i++) {
+            children[i] = new ArrayList<>();
+        }
+
+        for (int i = 1; i < n; i++) {
+            children[parents[i]].add(i);
+        }
+
+        dfs(0, children);
+
+        return count;
+    }
+
+    private int dfs(int node, List<Integer>[] children) {
+        long score = 1;
+        int subtreeSize = 1;
+
+        for (int child : children[node]) {
+            int size = dfs(child, children);
+            subtreeSize += size;
+            score *= size;
+        }
+
+        int remaining = n - subtreeSize;
+
+        if (remaining > 0) {
+            score *= remaining;
+        }
+
+        if (score > maxScore) {
+            maxScore = score;
+            count = 1;
+        } else if (score == maxScore) {
+            count++;
+        }
+
+        return subtreeSize;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(n)
+
+---
+
+## 5. Make Costs of Paths Equal in a Binary Tree – 2673
+
+**Approach:**
+- Start from the last level and move towards the root.
+- Compare the costs of the left and right children.
+- Add their absolute difference to the number of operations.
+- Update the parent cost using the larger child cost.
+- Repeat until reaching the root.
+
+```java
+class Solution {
+    public int minIncrements(int n, int[] cost) {
+        int operations = 0;
+
+        for (int i = n / 2 - 1; i >= 0; i--) {
+            int left = 2 * i + 1;
+            int right = 2 * i + 2;
+
+            operations += Math.abs(cost[left] - cost[right]);
+
+            cost[i] += Math.max(cost[left], cost[right]);
+        }
+
+        return operations;
+    }
+}
+```
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(1)
+
+---
+
+## Key Concepts Practiced
+
+- Binary Tree Basics
+- Boolean Expressions
+- Recursion and DFS
+- Linked List Traversal
+- HashMap / Tree Representation
+- Subtree Size Calculation
+- Greedy Algorithms
+- Bottom-Up Tree Traversal
+
+---
+
+## Day 31 Summary
+
+Five new problems practiced using Java.
+
+Consistency is the key to mastering Data Structures and Algorithms. Keep learning, keep solving, and keep growing! 🌱
+
+#100DaysOfDSA #Java #LeetCode #BinaryTree #DSA #ProblemSolving
